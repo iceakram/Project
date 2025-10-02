@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin • Orders</title>
+<link href="/css/styles.css" rel="stylesheet">
+<script defer src="/js/api.js"></script>
+</head>
+<body>
+<main class="container">
+  <h1>All Orders</h1>
+  <table><thead><tr><th>ID</th><th>User</th><th>Email</th><th>Total</th><th>Provider</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody id="rows"></tbody></table>
+</main>
+<script>
+(async function(){
+  const me = await API.me().catch(()=>null);
+  if (!me?.user?.is_admin) { location.href='/admin/login.html'; return; }
+  const { orders } = await fetch('/api/admin/orders').then(r=>r.json());
+  const rows = orders.map(o => `<tr>
+    <td>${o.id}</td><td>${o.user_id||''}</td><td>${o.email}</td>
+    <td>$${(o.total_cents/100).toFixed(2)}</td><td>${o.payment_provider}</td>
+    <td>${o.payment_status}</td><td>${new Date(o.created_at).toLocaleString()}</td>
+  </tr>`).join('');
+  document.getElementById('rows').innerHTML = rows || '<tr><td colspan="7">No orders</td></tr>';
+})();
+</script>
+</body></html>

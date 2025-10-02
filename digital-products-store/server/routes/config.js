@@ -1,0 +1,1 @@
+const express=require('express');const router=express.Router();router.get('/',(req,res)=>{res.json({stripePublicKey:process.env.STRIPE_PUBLIC_KEY||'',paypalClientId:process.env.PAYPAL_CLIENT_ID||''});});module.exports=router;

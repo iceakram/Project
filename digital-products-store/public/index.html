@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DigiStore – Digital Products</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="/css/styles.css" rel="stylesheet">
+  <script defer src="/js/cart.js"></script>
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+<header><nav class="nav"></nav></header>
+<main class="container">
+  <section class="hero">
+    <div>
+      <h1>High‑quality digital products</h1>
+      <p class="muted">E‑books, templates, and assets. Instant delivery after secure checkout.</p>
+    </div>
+    <div class="summary">
+      <strong>Why DigiStore?</strong>
+      <ul>
+        <li>Secure payments (Stripe & PayPal)</li>
+        <li>Instant one‑time download links</li>
+        <li>Re‑download via your account</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2>Featured products</h2>
+  <div id="products" class="grid"></div>
+</main>
+<footer>© <span id="year"></span> DigiStore</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

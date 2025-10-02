@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Your Cart • DigiStore</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="/css/styles.css" rel="stylesheet">
+  <script defer src="/js/cart.js"></script>
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+<header><nav class="nav"></nav></header>
+<main class="container">
+  <h1>Your Cart</h1>
+  <table>
+    <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="summary" style="margin-top:12px">
+    <strong>Total: <span id="total">$0.00</span></strong>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <a class="btn" href="/">Continue shopping</a>
+      <a class="btn primary" href="/checkout.html">Go to checkout</a>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+  </div>
+</main>
+<script>
+(async function(){
+  const cart = Cart.readCart();
+  const { products } = await API.listProducts();
+  const map = Object.fromEntries(products.map(p=>[p.id,p]));
+  const rows = document.getElementById('rows');
+  rows.innerHTML = cart.map(item => {
+    const p = map[item.productId];
+    return `<tr>
+      <td>${p?.title || 'Unknown'}</td>
+      <td><input type="number" min="1" max="99" value="${item.quantity}" data-id="${item.productId}" class="qty"></td>
+      <td>$${((p?.price_cents||0)/100).toFixed(2)}</td>
+      <td><button class="btn rm" data-id="${item.productId}">Remove</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4">Your cart is empty</td></tr>';
+
+  function refreshTotal(){
+    const c = Cart.readCart();
+    const total = c.reduce((sum, it)=> sum + (map[it.productId]?.price_cents||0)*it.quantity, 0);
+    document.getElementById('total').textContent = `$${(total/100).toFixed(2)}`;
+    document.getElementById('cartCount').textContent = c.reduce((a,c)=>a+c.quantity,0);
+  }
+  refreshTotal();
+
+  rows.addEventListener('change', (e) => {
+    if (e.target.classList.contains('qty')) {
+      const id = parseInt(e.target.dataset.id,10);
+      const qty = Math.max(1, Math.min(99, parseInt(e.target.value,10) || 1));
+      Cart.setQty(id, qty);
+      refreshTotal();
+    }
+  });
+  rows.addEventListener('click', (e) => {
+    if (e.target.classList.contains('rm')) {
+      const id = parseInt(e.target.dataset.id,10);
+      Cart.setQty(id, 0);
+      e.target.closest('tr').remove();
+      refreshTotal();
+    }
+  });
+  document.getElementById('clearBtn').onclick = () => { Cart.clearCart(); location.reload(); };
+})();
+</script>
+</body>
+</html>

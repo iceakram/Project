@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Success • DigiStore</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="/css/styles.css" rel="stylesheet">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/cart.js"></script>
+</head>
+<body>
+<main class="container">
+  <h1>Payment Successful</h1>
+  <p>Generating your download links…</p>
+  <div id="links"></div>
+</main>
+<script>
+(async function(){
+  const qs = new URLSearchParams(location.search);
+  const sid = qs.get('session_id');
+  const { orderId, links, error } = await API.confirmStripe(sid);
+  if (error) { document.getElementById('links').textContent = error; return; }
+  Cart.clearCart();
+  document.getElementById('links').innerHTML = `
+    <div class="notice">
+      <h3>Order #${orderId} complete</h3>
+      <p>Your download links (one-time, 24h):</p>
+      <ul>${links.map(l => `<li><a href="${l}" target="_blank" rel="noopener">${l}</a></li>`).join('')}</ul>
+    </div>`;
+})();
+</script>
+</body>
+</html>

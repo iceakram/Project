@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account • DigiStore</title>
+<link href="/css/styles.css" rel="stylesheet">
+<script defer src="/js/api.js"></script>
+<script defer src="/js/main.js"></script>
+</head>
+<body>
+<header><nav class="nav"></nav></header>
+<main class="container">
+  <h1>Your Orders</h1>
+  <div id="orders"></div>
+</main>
+<script>
+(async function(){
+  const me = await API.me().catch(()=>null);
+  if (!me?.user) { location.href='/login.html'; return; }
+  const { orders } = await API.myOrders();
+  const el = document.getElementById('orders');
+  if (!orders.length) { el.textContent = 'No orders yet.'; return; }
+  el.innerHTML = orders.map(o => `
+    <div class="summary" style="margin-bottom:12px">
+      <div><strong>Order #${o.id}</strong> • ${new Date(o.created_at).toLocaleString()} • ${o.payment_provider} (${o.payment_status})</div>
+      <ul>${o.items.map(i => `<li>${i.title} × ${i.quantity} — $${(i.price_cents/100).toFixed(2)} 
+        <button class="btn" data-item="${i.id}">Get download link</button></li>`).join('')}</ul>
+    </div>`).join('');
+
+  el.addEventListener('click', async (e) => {
+    if (e.target.dataset.item) {
+      const { link, expires_at, error } = await API.newDownloadToken(e.target.dataset.item);
+      if (error) return alert(error);
+      alert(`Link (valid 24h): ${link}`);
+      window.open(link, '_blank', 'noopener');
+    }
+  });
+})();
+</script>
+</body></html>

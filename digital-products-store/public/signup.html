@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up • DigiStore</title>
+<link href="/css/styles.css" rel="stylesheet">
+<script defer src="/js/api.js"></script>
+<script defer src="/js/main.js"></script>
+</head>
+<body>
+<header><nav class="nav"></nav></header>
+<main class="container">
+  <h1>Create your account</h1>
+  <div class="form">
+    <div class="input"><label>Name</label><input id="name"></div>
+    <div class="input"><label>Email</label><input id="email" type="email"></div>
+    <div class="input"><label>Password (min 8)</label><input id="pw" type="password"></div>
+    <button class="btn primary" id="go">Create account</button>
+  </div>
+</main>
+<script>
+document.getElementById('go').onclick = async () => {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('pw').value;
+  const r = await API.signup({ name, email, password });
+  if (r.error) return alert(r.error);
+  location.href = '/account.html';
+};
+</script>
+</body></html>
